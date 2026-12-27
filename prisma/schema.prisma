@@ -1,0 +1,26 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Notification {
+  id        String    @id @default(uuid())
+  // Recipient's profileId (patientId or doctorId) — the same value carried by the JWT `sub`
+  userId    String
+  // Business event type, e.g. 'referral.created', 'appointment.reminder.due'
+  type      String
+  title     String
+  body      String
+  data      Json?
+  // Idempotency guard — producers may set a stable key to avoid duplicates
+  dedupeKey String?   @unique
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
+}
